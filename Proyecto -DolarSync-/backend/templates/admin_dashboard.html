@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DolarSync - Gestión de Usuarios</title>
+    <link rel="icon" href="/logo" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0070d1;
+            --primary-dark: #004c99;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            margin: 0; 
+            padding-top: 90px;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            height: 75px;
+            padding: 0 5%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .btn-back {
+            background: var(--white);
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid #e2e8f0;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container { max-width: 1100px; margin: auto; padding: 20px; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header-flex h2 { font-weight: 800; color: var(--primary-dark); margin: 0; font-size: 1.6rem; }
+
+        /* --- TABLA DE USUARIOS --- */
+        .table-card { background: var(--white); border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.04); border: 1px solid rgba(255,255,255,0.7); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { background: #f8fafc; padding: 18px; text-align: left; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
+
+        /* --- BOTONES --- */
+        .btn-add { background: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 14px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 112, 209, 0.2); }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 112, 209, 0.3); }
+
+        .action-btn { width: 38px; height: 38px; border-radius: 10px; border: none; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-edit { background: #eff6ff; color: var(--primary); margin-right: 5px; }
+        .btn-edit:hover { background: var(--primary); color: white; }
+        .btn-delete { background: #fef2f2; color: var(--danger); }
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* --- BADGES --- */
+        .status-pill { font-size: 0.7rem; padding: 5px 12px; border-radius: 8px; font-weight: 800; text-transform: uppercase; display: inline-block; }
+        .active { background: #ecfdf5; color: #059669; }
+        .inactive { background: #fef2f2; color: #dc2626; }
+
+        /* --- MODAL ESTILO GLASS --- */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(6px); }
+        .modal-content { background: var(--white); margin: 5% auto; padding: 35px; border-radius: 28px; width: 100%; max-width: 420px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.8); }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 12px; box-sizing: border-box; font-size: 1rem; font-family: inherit; transition: 0.3s; background: #f8fafc; }
+        .form-group input:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(0,112,209,0.1); }
+        
+        .help-text { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; display: block; line-height: 1.4; }
+
+        @media (max-width: 600px) { .modal-content { width: 90%; margin: 20% auto; } .header-flex { flex-direction: column; gap: 15px; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div style="font-size: 1.2rem; font-weight: 800; color: var(--primary-dark);">
+            <i class="fas fa-shield-halved" style="margin-right: 8px;"></i> Security Admin
+        </div>
+        <a href="{{ url_for('index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Volver al Monitor
+        </a>
+    </nav>
+
+    <div class="container">
+        <div class="header-flex">
+            <div>
+                <h2>Gestión de Cuentas</h2>
+                <p style="color: var(--text-muted); margin: 5px 0 0;">Administra los accesos y roles del sistema.</p>
+            </div>
+            <button class="btn-add" onclick="abrirModalCrear()">
+                <i class="fas fa-user-plus"></i> Crear Usuario
+            </button>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nivel de Acceso</th>
+                        <th>Estado</th>
+                        <th style="text-align: right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="user-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin: 0 0 25px 0; font-weight: 800; font-size: 1.4rem; color: var(--primary-dark);">Usuario</h3>
+            <form id="userForm" autocomplete="off">
+                <input type="hidden" id="userId">
+                
+                <div class="form-group">
+                    <label>Nombre de Usuario</label>
+                    <input type="text" id="username" required placeholder="ej: jdoe88">
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" autocomplete="new-password">
+                    <span id="passHelp" class="help-text">
+                        <i class="fas fa-info-circle"></i> Dejar vacío para no modificar la clave actual.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label>Rol en el Sistema</label>
+                    <select id="rol">
+                        <option value="Operador">Operador</option>
+                        <option value="Coordinador">Coordinador</option>
+                        <option value="Gerente">Gerente</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; text-transform: none; color: var(--text-main);">
+                        <input type="checkbox" id="activo" checked style="width: 20px; height: 20px; margin: 0;"> 
+                        Cuenta habilitada para acceso
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 30px;">
+                    <button type="submit" class="btn-add" style="flex: 1.5;">Guardar Cambios</button>
+                    <button type="button" class="btn-back" style="flex: 1; justify-content: center;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function cargarUsuarios() {
+            const res = await fetch('/api/users');
+            const data = await res.json();
+            const tbody = document.getElementById('user-table-body');
+            tbody.innerHTML = data.map(u => `
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 35px; height: 35px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--primary);">
+                                ${u.username.charAt(0).toUpperCase()}
+                            </div>
+                            <span style="font-weight: 700;">${u.username}</span>
+                        </div>
+                    </td>
+                    <td><span style="color: var(--text-muted); font-weight: 600;">${u.rol}</span></td>
+                    <td>
+                        <span class="status-pill ${u.activo ? 'active' : 'inactive'}">
+                            ${u.activo ? 'Activo' : 'Suspendido'}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="action-btn btn-edit" onclick="abrirModalEditar(${u.id})" title="Editar"><i class="fas fa-pen"></i></button>
+                        <button class="action-btn btn-delete" onclick="eliminarUsuario(${u.id})" title="Eliminar"><i class="fas fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function abrirModalCrear() {
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = "";
+            document.getElementById('modalTitle').innerText = "Nuevo Usuario";
+            document.getElementById('password').required = true;
+            document.getElementById('password').placeholder = "Requerido para cuenta nueva";
+            document.getElementById('passHelp').style.display = 'none';
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        async function abrirModalEditar(id) {
+            const res = await fetch(`/api/users/${id}`);
+            const u = await res.json();
+            document.getElementById('userId').value = u.id;
+            document.getElementById('username').value = u.username;
+            document.getElementById('rol').value = u.rol;
+            document.getElementById('activo').checked = u.activo;
+            document.getElementById('password').value = ""; 
+            document.getElementById('password').required = false;
+            document.getElementById('password').placeholder = "••••••••";
+            document.getElementById('passHelp').style.display = 'block';
+            document.getElementById('modalTitle').innerText = "Editar Cuenta";
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function cerrarModal() { document.getElementById('userModal').style.display = 'none'; }
+
+        document.getElementById('userForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('userId').value;
+            const password = document.getElementById('password').value.trim();
+            const payload = {
+                username: document.getElementById('username').value,
+                rol: document.getElementById('rol').value,
+                activo: document.getElementById('activo').checked
+            };
+            if (password !== "") payload.password = password;
+
+            const method = id ? 'PUT' : 'POST';
+            const res = await fetch(id ? `/api/users/${id}` : '/api/users', {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) { cerrarModal(); cargarUsuarios(); }
+        };
+
+        async function eliminarUsuario(id) {
+            if (confirm('¿Estás seguro de eliminar este acceso? Esta acción no se puede deshacer.')) {
+                await fetch(`/api/users/${id}`, { method: 'DELETE' });
+                cargarUsuarios();
+            }
+        }
+
+        window.onload = cargarUsuarios;
+    </script>
+</body>
+</html>
